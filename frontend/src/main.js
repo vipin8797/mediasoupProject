@@ -18,6 +18,9 @@ import createProducer from "../mediasoupFunction/createProducer";
 let device = null;
 let producerTransport = null;
 let localStream = null;
+let producers = null;
+
+
 
 // ── Socket Init ───────────────────────────
 const socket = io("http://localhost:3000");
@@ -61,12 +64,50 @@ const joinRoom = async () => {
 const sendFeed = async () => {
   producerTransport = await createProducerTransport(socket, device);
   console.log("producerTransport: ", producerTransport);
-  const producers = await createProducer(localStream, producerTransport);
+   producers = await createProducer(localStream, producerTransport);
   console.log("prodcers created: ",producers);
 };
+
+
+
+
+const muteButton = ()=>{
+
+  if(producers.audioProducer){
+   
+    const audioProducer = producers.audioProducer;
+
+    if(audioProducer.paused){
+          audioProducer.resume();
+
+          //informing server
+          socket.emit("audio-change",{typeOfChange:'unmute'});
+
+          //UI update
+        buttons.muteBtn.innerHTML = 'Audio On';
+        buttons.muteBtn.classList.add('btn-success');
+        buttons.muteBtn.classList.remove('btn-danger');
+    }else{
+        audioProducer.pause();
+        
+        //informing server
+          socket.emit("audio-change",{typeOfChange:'mute'});
+
+          //UI update
+        buttons.muteBtn.innerHTML = 'Audio On';
+        buttons.muteBtn.classList.remove('btn-success');
+        buttons.muteBtn.classList.add('btn-danger');
+
+    }
+
+
+  }
+}
+
 
 
 // ── Event Listeners ───────────────────────
 buttons.joinRoom.addEventListener("click", joinRoom);
 buttons.enableFeed.addEventListener("click", enableFeed);
 buttons.sendFeed.addEventListener("click", sendFeed);
+buttons.muteBtn.addEventListener("click",muteButton);
