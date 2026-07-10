@@ -57,6 +57,18 @@ class Client {
       resolve(clientTransportParams); //sending params
     });
   }
+
+  addProducer(kind,newProducer){
+    //storing producer in client obj
+    this.producer[kind] = newProducer;
+
+    //adding audio producer in room's router observer
+    if(kind === 'audio'){
+      this.room.activeSpeakerObserver.addProducer({
+        producerId:newProducer.id
+      })// now this producer is included in dominant speaker check
+    }
+  }
 }
 
 module.exports = Client;

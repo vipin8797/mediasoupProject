@@ -48,13 +48,13 @@ io.on("connection", (socket) => {
     try {
       client = new Client(userName, socket); //creating client obj from class
 
-      let requestedRoom = rooms.find((room) => room.roomName == roomName);
+      let requestedRoom = rooms.find((room) => room.roomName == roomName); //checking if room already existed
       if (!requestedRoom) {
         newRoom = true;
         //make a new room
         const workerToUse = await getWorker(workers);
         requestedRoom = new Room(roomName, workerToUse); //creating room objc
-        await requestedRoom.createRouter(); //creating router for room
+        await requestedRoom.createRouter(io); //creating router for room
         rooms.push(requestedRoom); //pushing room to master rooms array
       }
 
@@ -115,6 +115,8 @@ io.on("connection", (socket) => {
         rtpParameters,
       });
 
+      //adding new Producer to client obj
+      client.addProducer(kind,newProducer);
       //TODO: if audio track is avalaible then it is possible that it may be Dominant speaker in Room objc
       //TODO: There are other memebers in Room ,notify them
       console.log("produce end.....")
@@ -123,6 +125,22 @@ io.on("connection", (socket) => {
       ack("error");
     }
   });
+
+
+
+  //Mute and UnMute Event
+  socket.on("audio-change",async ({typeOfChange})=>{
+    if(typeOfChange === "mute"){
+      client?.producer?.audio?.pause();
+      console.log("audio paused");
+    }else{
+
+      client?.producer?.audio?.resume();
+      console.log("audio resumed");
+    }
+  })
+
+
 }); //socket end
 
 //Server
