@@ -1,5 +1,6 @@
 
-const config = require("../config/config");
+const config = require("../config/config")
+const newDominantSpeaker = require("../utilities/newDominantSpeaker");
 //Rooms are not Mediasopu things, MS care about mediastream, transport,
 //things like that It doesn;t care, or know about rooms
 //Rooms can be inside of clients, clients inside of rooms
@@ -12,17 +13,30 @@ class Room{
         this.router = null;
 
         this.client = [];
-        this.activeSpeakerList = [];
+        this.activeSpeakerList = []; //adio producers list
+        this.activeSpeakerObserver = null;
          
     }
     addClient(client){
         this.client.push(client);
     }
-    async createRouter(){
+    async createRouter(oi){
         return new Promise(async (resolve,reject)=>{
             this.router = await this.worker.createRouter({
                 mediaCodecs:config.routerCodeInfo
-            })
+            });
+
+      //Creating Observer on router
+      this.activeSpeakerObserver = await this.router.createActiveSpeakerObserver({
+        interval:300
+      })
+      
+      
+      
+      //dominant speaker event listening
+      this.activeSpeakerObserver.on("dominantspeaker", (ds)=>{
+        newDominantSpeaker(ds,this,this.io);
+      })
             resolve();
         })
     }
